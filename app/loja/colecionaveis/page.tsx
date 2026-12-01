@@ -34,7 +34,7 @@ export default async function ColecionaveisPage({ searchParams }: { searchParams
     <p className="loja-page-description">Para montar, exibir e guardar um pedaço da sua paixão.</p>
     <nav className="loja-filters" aria-label="Categorias de colecionáveis">{categorias.map(item => <Link key={item.label} href={linkFiltros(item.valor, clubeSelecionado)} aria-current={selecionada === item.valor ? 'page' : undefined}>{item.label}</Link>)}</nav>
     <nav className="loja-club-filters" aria-label="Filtrar por clube"><Link href={linkFiltros(selecionada, '')} aria-current={!clubeSelecionado ? 'page' : undefined}>Todos os clubes</Link>{clubes.map(nome => <Link key={nome} href={linkFiltros(selecionada, nome)} aria-current={clubeSelecionado === nome ? 'page' : undefined}>{nome}</Link>)}</nav>
-    <p className="loja-preview-notice">Prévia ilustrativa do catálogo. Preços sugeridos pelo fornecedor; estoque e compra são apenas simulações.</p>
+    <p className="loja-preview-notice">Prévia do catálogo. O Corinthians Premium possui checkout em teste; os demais produtos seguem em simulação.</p>
     {produtos.length ? <ProdutosExemplo produtos={produtos} /> : <div className="loja-empty"><h2>Nenhum exemplo nesta categoria.</h2><p>Experimente outro clube ou categoria.</p></div>}
   </div></main>
 }

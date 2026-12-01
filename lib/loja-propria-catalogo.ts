@@ -11,11 +11,12 @@ export type ProdutoExemplo = {
   disponivelSimulacao: boolean
   imagensExtras: number
   precoPdv: number
+  checkoutUrl?: string
 }
 
 // Dados de referência do catálogo ICONYX, apenas para a prévia da loja.
 export const produtosExemplo: ProdutoExemplo[] = [
-  { slug: 'neo-quimica-arena-premium', sku: 'ICFUT0020', precoPdv: 1699, nome: 'Neo Química Arena Premium', clube: 'Corinthians', categoria: 'premium', categoriaNome: 'Estádio Premium', pecas: 1800, dimensoes: '35,2 × 30,7 × 19,6 cm', escala: '1:800', disponivelSimulacao: true, imagensExtras: 1 },
+  { slug: 'neo-quimica-arena-premium', sku: 'ICFUT0020', precoPdv: 1699, nome: 'Neo Química Arena Premium', clube: 'Corinthians', categoria: 'premium', categoriaNome: 'Estádio Premium', pecas: 1800, dimensoes: '35,2 × 30,7 × 19,6 cm', escala: '1:800', disponivelSimulacao: true, imagensExtras: 1, checkoutUrl: 'https://aguante.pay.yampi.com.br/r/KBRSLGS1PS' },
   { slug: 'neo-quimica-arena-standard', sku: 'ICFUT0019', precoPdv: 699, nome: 'Neo Química Arena Standard', clube: 'Corinthians', categoria: 'standard', categoriaNome: 'Estádio Standard', pecas: 961, dimensoes: '23,2 × 21,9 × 8,9 cm', escala: '1:1400', disponivelSimulacao: false, imagensExtras: 1 },
   { slug: 'palestra-italia-premium', sku: 'ICFUT0076', precoPdv: 1699, nome: 'Palestra Italia Premium', clube: 'Palmeiras', categoria: 'premium', categoriaNome: 'Estádio Premium', pecas: 1630, dimensoes: '29,4 × 40 × 14,4 cm', escala: '1:800', disponivelSimulacao: true, imagensExtras: 1 },
   { slug: 'palestra-italia-standard', sku: 'ICFUT0075', precoPdv: 699, nome: 'Palestra Italia Standard', clube: 'Palmeiras', categoria: 'standard', categoriaNome: 'Estádio Standard', pecas: 623, dimensoes: '16,7 × 27 × 9,3 cm', escala: '1:1400', disponivelSimulacao: false, imagensExtras: 1 },
