@@ -2,8 +2,9 @@
 import { useEffect, useState } from 'react'
 
 type Status = 'disponivel' | 'esgotado' | 'indisponivel'
+type Estoque = { status: Status; quantidade: number | null }
 export function useEstoqueYampi(ativo: boolean) {
-  const [estoque, setEstoque] = useState<Record<string, Status>>({})
+  const [estoque, setEstoque] = useState<Record<string, Estoque>>({})
   useEffect(() => {
     if (!ativo) return
     const controller = new AbortController()
@@ -17,5 +18,5 @@ export function useEstoqueYampi(ativo: boolean) {
 }
 export function SeloEstoque({ sku }: { sku: string }) {
   const estoque = useEstoqueYampi(true)
-  return <>{estoque[sku] === 'disponivel' ? 'EM ESTOQUE' : estoque[sku] === 'esgotado' ? 'ESGOTADO' : 'ESTOQUE A CONFIRMAR'}</>
+  return <>{estoque[sku]?.status === 'disponivel' ? 'EM ESTOQUE' : estoque[sku]?.status === 'esgotado' ? 'ESGOTADO' : 'ESTOQUE A CONFIRMAR'}</>
 }
