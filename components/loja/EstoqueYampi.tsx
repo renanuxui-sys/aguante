@@ -18,5 +18,8 @@ export function useEstoqueYampi(ativo: boolean) {
 }
 export function SeloEstoque({ sku }: { sku: string }) {
   const estoque = useEstoqueYampi(true)
-  return <>{estoque[sku]?.status === 'disponivel' ? 'EM ESTOQUE' : estoque[sku]?.status === 'esgotado' ? 'ESGOTADO' : 'ESTOQUE A CONFIRMAR'}</>
+  const status = estoque[sku]?.status
+  if (!status) return null
+  const rotulos = { disponivel: 'DISPONÍVEL', esgotado: 'ESGOTADO', indisponivel: 'CONSULTAR ESTOQUE' }
+  return <span className="loja-product-badge">{rotulos[status]}</span>
 }
