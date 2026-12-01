@@ -15,12 +15,12 @@ export function salvarCarrinho(carrinho: Record<string, number>) { localStorage.
 
 export default function CompraSimulada({ produto }: { produto: ProdutoExemplo }) {
   const [adicionado, setAdicionado] = useState(false)
-  if (!produto.disponivelSimulacao) return <div className="loja-waitlist"><strong>Lista de espera</strong><p>Prévia: o cadastro de interesse ainda não está disponível.</p></div>
+  if (!produto.disponivelSimulacao && !produto.checkoutUrl) return <div className="loja-waitlist"><strong>Lista de espera</strong><p>Prévia: o cadastro de interesse ainda não está disponível.</p></div>
   function adicionar() {
     const carrinho = lerCarrinho()
     carrinho[produto.sku] = Math.min((carrinho[produto.sku] || 0) + 1, 99)
     salvarCarrinho(carrinho)
     setAdicionado(true)
   }
-  return <div className="loja-simulation"><strong>Em estoque · simulação</strong><p>Disponibilidade fictícia para testar a experiência.</p><button type="button" className="loja-button" onClick={adicionar}>Adicionar ao carrinho <span aria-hidden="true">↗</span></button>{adicionado && <p role="status">Adicionado ao carrinho de simulação. <Link href="/loja/carrinho">Ver carrinho →</Link></p>}</div>
+  return <div className="loja-simulation"><strong>{produto.checkoutUrl ? 'Checkout disponível para teste' : 'Em estoque · simulação'}</strong><p>{produto.checkoutUrl ? 'O pagamento na Yampi pode gerar uma cobrança real.' : 'Disponibilidade fictícia para testar a experiência.'}</p><button type="button" className="loja-button" onClick={adicionar}>Adicionar ao carrinho <span aria-hidden="true">↗</span></button>{produto.checkoutUrl && <p><a href={produto.checkoutUrl}>Comprar somente este produto →</a></p>}{adicionado && <p role="status">Adicionado ao carrinho. <Link href="/loja/carrinho">Ver carrinho →</Link></p>}</div>
 }

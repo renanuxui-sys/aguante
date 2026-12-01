@@ -44,7 +44,7 @@ export default function LojaPage() {
 
       <section className="loja-featured ag-container">
         <div className="loja-section-heading"><div><span className="loja-kicker">UMA PRÉVIA DA COLEÇÃO</span><h2>Peça por peça, futebol.</h2></div><Link className="loja-text-link" href="/loja/colecionaveis">Ver todos os exemplos ↗</Link></div>
-        <p className="loja-preview-notice">Prévia do catálogo ICONYX. O Corinthians Premium possui checkout em teste; os demais produtos seguem em simulação.</p>
+        <p className="loja-preview-notice">Prévia do catálogo ICONYX. Os estádios do Corinthians possuem checkout em teste; os demais produtos seguem em simulação.</p>
         <ProdutosExemplo produtos={produtosExemplo.slice(0, 4)} />
       </section>
 
@@ -52,7 +52,7 @@ export default function LojaPage() {
 
       <section className="loja-intro ag-container">
         <div><span className="loja-kicker">A COLEÇÃO ESTÁ CHEGANDO</span><h2>O apito inicial<br /><em>está perto.</em></h2></div>
-        <div className="loja-intro-copy"><p>Estamos preparando uma seleção de colecionáveis para quem carrega o futebol nos detalhes.</p><p>A seleção acima é uma prévia. O checkout do Corinthians Premium está em teste; os demais produtos seguem em simulação.</p><Link href="/loja/iconyx" className="loja-text-link">Conheça a coleção ICONYX <span aria-hidden="true">↗</span></Link></div>
+        <div className="loja-intro-copy"><p>Estamos preparando uma seleção de colecionáveis para quem carrega o futebol nos detalhes.</p><p>A seleção acima é uma prévia. Os checkouts dos estádios do Corinthians estão em teste; os demais produtos seguem em simulação.</p><Link href="/loja/iconyx" className="loja-text-link">Conheça a coleção ICONYX <span aria-hidden="true">↗</span></Link></div>
       </section>
 
       <section className="loja-note"><div className="ag-container loja-note-inner"><span className="loja-note-icon" aria-hidden="true">✳</span><p>O futebol é feito de histórias.<br /><strong>A sua coleção também.</strong></p><Link href="/loja/colecionaveis">Explorar a loja <span aria-hidden="true">↗</span></Link></div></section>
