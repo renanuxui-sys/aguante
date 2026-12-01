@@ -1,3 +1,5 @@
+import { gerarSlugClube } from './clube-utils'
+
 export type ProdutoExemplo = {
   slug: string
   sku: string
@@ -37,3 +39,11 @@ export const produtosExemplo: ProdutoExemplo[] = [
   { slug: 'mascote-cruzeiro', sku: 'ICFUT0043', precoPdv: 249, nome: 'Mascote Cruzeiro', clube: 'Cruzeiro', categoria: 'mascotes', categoriaNome: 'Mascote', pecas: 316, dimensoes: '9,6 × 8,5 × 18,8 cm', disponivelSimulacao: false, imagensExtras: 2 },
   { slug: 'mascote-ceara', sku: 'ICFUT0049', precoPdv: 249, nome: 'Mascote Ceará', clube: 'Ceará', categoria: 'mascotes', categoriaNome: 'Mascote', pecas: 311, dimensoes: '9,5 × 8,5 × 17 cm', disponivelSimulacao: false, imagensExtras: 2 },
 ]
+
+export const colecoesPorClube = new Map<string, { nome: string; produtos: ProdutoExemplo[] }>()
+for (const produto of produtosExemplo) {
+  const slug = gerarSlugClube(produto.clube)
+  const colecao = colecoesPorClube.get(slug)
+  if (colecao) colecao.produtos.push(produto)
+  else colecoesPorClube.set(slug, { nome: produto.clube, produtos: [produto] })
+}

@@ -3,15 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { produtosExemplo, type ProdutoExemplo } from '@/lib/loja-propria-catalogo'
-import { gerarSlugClube } from '@/lib/clube-utils'
-
-const colecoes = new Map<string, ProdutoExemplo[]>()
-for (const produto of produtosExemplo) {
-  const colecao = colecoes.get(produto.clube)
-  if (colecao) colecao.push(produto)
-  else colecoes.set(produto.clube, [produto])
-}
+import { colecoesPorClube } from '@/lib/loja-propria-catalogo'
 
 export default function ColecoesPorClube() {
   const trilho = useRef<HTMLUListElement>(null)
@@ -54,19 +46,19 @@ export default function ColecoesPorClube() {
         </div>
       </div>
       <ul ref={trilho} id="colecoes-clubes" className="loja-slide-lista">
-        {Array.from(colecoes, ([nome, produtos]) => (
-          <li className="loja-slide" data-clube={gerarSlugClube(nome)} key={nome}>
-            <h3>{nome}</h3>
-            <ul className="loja-slide-produtos">
-              {produtos.map(produto => (
-                <li key={produto.sku}>
-                  <Link href={`/loja/produto/${produto.slug}`} aria-label={produto.nome}>
+        {Array.from(colecoesPorClube, ([slug, { nome, produtos }]) => (
+          <li className="loja-slide" data-clube={slug} key={slug}>
+            <Link className="loja-slide-link" href={`/loja/clubes/${slug}`} aria-label={`Ver coleção do ${nome}`}>
+              <h3>{nome} <span aria-hidden="true">↗</span></h3>
+              <ul className="loja-slide-produtos">
+                {produtos.map(produto => (
+                  <li key={produto.sku}>
                     <Image src={`/assets/loja/iconyx/${produto.sku.toLowerCase()}.webp`} alt="" width={140} height={110} sizes="(max-width: 560px) 28vw, 150px" />
                     <span>{produto.categoriaNome}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+                  </li>
+                ))}
+              </ul>
+            </Link>
           </li>
         ))}
       </ul>

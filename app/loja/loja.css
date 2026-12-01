@@ -91,18 +91,27 @@
 .loja-slide {
   scroll-snap-align: start;
   border-radius: 16px;
-  padding: clamp(16px, 2vw, 28px);
   background: #e9e7ec;
 }
+.loja-slide-link {
+  display: block;
+  height: 100%;
+  padding: clamp(16px, 2vw, 28px);
+  border-radius: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+.loja-slide .loja-slide-link:focus-visible { outline-offset: -3px; }
 .loja-slide:is([data-clube="palmeiras"], [data-clube="coritiba"], [data-clube="fluminense"]) { background: #e2eae1; }
 .loja-slide:is([data-clube="sao-paulo"], [data-clube="ceara"]) { background: #eee1dd; }
 .loja-slide[data-clube="cruzeiro"] { background: #e1e7ef; }
-.loja-slide h3 { font-size: clamp(21px, 2.5vw, 32px); font-weight: 500; letter-spacing: -.045em; }
+.loja-slide h3 { display: flex; align-items: center; justify-content: space-between; font-size: clamp(21px, 2.5vw, 32px); font-weight: 500; letter-spacing: -.045em; }
+.loja-slide h3 span { font-size: 18px; }
+.loja-slide-link:hover h3 { color: #550fed; }
 .loja-slide-produtos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
 .loja-slide-produtos li:only-child { grid-column: 1 / -1; }
-.loja-slide-produtos a { display: grid; justify-items: center; gap: 10px; padding: 5px 0; color: inherit; text-decoration: none; text-align: center; font-size: 12px; }
+.loja-slide-produtos li { display: grid; justify-items: center; gap: 10px; padding: 5px 0; text-align: center; font-size: 12px; }
 .loja-slide-produtos img { display: block; width: 100%; height: clamp(80px, 10vw, 130px); object-fit: contain; }
-.loja-slide-produtos a:hover span { text-decoration: underline; }
 .loja-home + .ag-newsletter { background: #f7f6f4; display: flow-root; }
 .loja-text-link { display: inline-block; margin-top: 24px; color: #550fed; font-size: 13px; font-weight: 700; text-decoration: none; }.loja-text-link:hover { text-decoration: underline; }
 .loja-inner-page { min-height: 75vh; padding-bottom: 140px; }.loja-inner-page > .ag-container { padding-top: 55px; }.loja-back { display: inline-block; margin-bottom: 55px; color: #706c76; text-decoration: none; font-size: 13px; }.loja-inner-page h1 { max-width: 750px; }.loja-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 50px; border-bottom: 1px solid #e0dee7; padding-bottom: 25px; }.loja-filters a { padding: 11px 16px; border: 1px solid #dedbe3; border-radius: 30px; color: #333; text-decoration: none; font-size: 12px; font-weight: 700; }.loja-filters a[aria-current] { background: #17141a; border-color: #17141a; color: white; }

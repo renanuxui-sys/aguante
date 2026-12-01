@@ -3,7 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import ProdutosExemplo from '@/components/loja/ProdutosExemplo'
-import { produtosExemplo } from '@/lib/loja-propria-catalogo'
+import { colecoesPorClube } from '@/lib/loja-propria-catalogo'
 import './clube.css'
 
 const clubes = {
@@ -35,21 +35,35 @@ const clubes = {
 
 type Props = { params: Promise<{ clube: string }> }
 
-function clubeValido(clube: string): clube is keyof typeof clubes { return Object.prototype.hasOwnProperty.call(clubes, clube) }
+function temPaginaEspecial(clube: string): clube is keyof typeof clubes { return Object.prototype.hasOwnProperty.call(clubes, clube) }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { clube } = await params
-  if (!clubeValido(clube)) return { title: 'Coleção não encontrada — Aguante Shop' }
-  return { title: `${clubes[clube].nome} — Aguante Shop`, description: `Conheça a coleção de blocos de montar do ${clubes[clube].nome} na Aguante Shop.`, alternates: { canonical: `/loja/clubes/${clube}` } }
+  const colecao = colecoesPorClube.get(clube)
+  if (!colecao) return { title: 'Coleção não encontrada — Aguante Shop' }
+  return { title: `${colecao.nome} — Aguante Shop`, description: `Conheça a coleção de blocos de montar do ${colecao.nome} na Aguante Shop.`, alternates: { canonical: `/loja/clubes/${clube}` } }
 }
 
 export default async function ClubeShopPage({ params }: Props) {
   const { clube } = await params
-  if (!clubeValido(clube)) notFound()
+  const colecaoDoClube = colecoesPorClube.get(clube)
+  if (!colecaoDoClube) notFound()
+  if (!temPaginaEspecial(clube)) {
+    return (
+      <main className="loja-page loja-inner-page">
+        <div className="ag-container">
+          <Link href="/loja#titulo-colecoes" className="loja-back">← Coleções por clube</Link>
+          <h1>Coleção <em>{colecaoDoClube.nome}</em></h1>
+          <ProdutosExemplo produtos={colecaoDoClube.produtos} />
+        </div>
+      </main>
+    )
+  }
   const dados = clubes[clube]
-  const produto = produtosExemplo.find(item => item.sku === dados.sku)!
-  const mascote = produtosExemplo.find(item => item.sku === dados.mascote)!
-  const colecao = produtosExemplo.filter(item => item.clube === dados.nome).sort((a, b) => ({ premium: 0, standard: 1, mascotes: 2 }[a.categoria] - { premium: 0, standard: 1, mascotes: 2 }[b.categoria]))
+  const ordem = { premium: 0, standard: 1, mascotes: 2 }
+  const colecao = [...colecaoDoClube.produtos].sort((a, b) => ordem[a.categoria] - ordem[b.categoria])
+  const produto = colecao.find(item => item.sku === dados.sku)!
+  const mascote = colecao.find(item => item.sku === dados.mascote)!
   const foto = (sku: string, extra = '') => `/assets/loja/iconyx/${sku.toLowerCase()}${extra}.webp`
   return <main className={`loja-page shop-clube shop-${clube}`}>
     <div className="shop-container">
