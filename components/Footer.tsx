@@ -66,7 +66,7 @@ export default function Footer() {
   return (
     <>
       {/* ══ CTA ══ */}
-      <section style={{ background: 'transparent', paddingBottom: 0, position: 'relative', zIndex: 2 }}>
+      <section className="ag-newsletter" style={{ paddingBottom: 0, position: 'relative', zIndex: 2 }}>
         <div className="ag-container">
           <div style={{ background: '#fff', borderRadius: 16, padding: '48px 56px', display: 'flex', flexDirection: 'column', gap: 49, alignItems: 'center', marginBottom: -80 }}>
 
