@@ -132,6 +132,44 @@ Página pública: `/lojas/minha-camisa-vermelha`
 
 ---
 
+## Piloto manual: Passado do Futebol (Shopify)
+
+Executar a partir da raiz, com Node 24. A prévia é padrão e não carrega
+credenciais nem precisa das dependências externas do projeto:
+
+```bash
+node --test scraper-passadodofutebol.test.js
+node scraper-passadodofutebol.js --dry-run
+node scraper-passadodofutebol.js --dry-run --json
+```
+
+A prévia pagina o catálogo público e mostra camisas elegíveis, esgotadas,
+reedições/réplicas sinalizadas, itens fora do escopo e peças para revisar.
+O filtro não autentica a peça: depende da classificação e da descrição da loja.
+Categoria/ano desconhecidos ficam fora; para incluir novos clubes, revisar o
+mapeamento de `product_type` para o nome usado pela Aguante. O preço corresponde
+à menor variante em estoque, sem frete. Confira exemplos no site da loja antes de
+usar o dado no catálogo.
+
+O piloto **não foi incluído na rotina diária**. Antes de gravar, verifique as
+condições da loja para usar anúncios e imagens. Depois, use um projeto Supabase
+de homologação com as migrações atuais. No CMS/banco de homologação, cadastre
+`Passado do Futebol` com URL `https://www.passadodofutebol.com.br`, `ativa=true`
+e `visivel_site=false`. Instale as dependências com `npm ci` e configure, só
+localmente, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` e
+`AGUANTE_PASSADO_STAGING_HOST` (somente o host de homologação, sem `https://`).
+Então execute `node scraper-passadodofutebol.js --apply`. O piloto recusa o
+host público conhecido da Aguante e fontes visíveis.
+
+Ao contrário do ciclo abaixo, este piloto não desativa tudo antes de buscar.
+Grava após uma coleta completa, só marca como inativos os links explicitamente
+esgotados e preserva ausentes ou itens de classificação incerta. Essa cautela
+pode deixar um anúncio removido ativo em homologação até revisão. Antes de
+habilitar em produção, valide estoque, colisões, busca e histórico em uma
+amostra de homologação e defina o tratamento de produtos removidos.
+
+---
+
 ## Ciclo de vida dos scrapers (padrão v2)
 
 Todo scraper segue este fluxo para manter o banco atualizado:
