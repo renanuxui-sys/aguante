@@ -99,6 +99,8 @@ jobs:
             script: scraper-minha-camisa-vermelha.js
           - nome: Virou Passeio Store
             script: scraper-viroupasseio.js
+          - nome: Museu da Bola
+            script: scraper-lojas-dezembro.js museu
           - nome: Bean Camisas
             script: scraper-lojas-dezembro.js bean
           - nome: Garrincha Shirts
@@ -204,4 +206,4 @@ jobs:
       - name: Relatório final
         run: |
           echo "✅ Rotina concluída em $(date)"
-          echo "Scrapers executados em paralelo: Memórias, Brechó do Futebol, Jaiminho, Brechó FC, Fut Classics, Atrox, Manto Sagrado, Mundo da Bola, Copero Brechó, Di Gordo, Rill Sports, Xiru FC, Arara de Jogo, Originais do Fut, Camisa Doze, Old Collection 10, Soccer Kits, SR Futebol, Minha Camisa Vermelha, Virou Passeio Store, Relíquia SPFC, Bean Camisas, Garrincha Shirts, Colecionismo FC, Mania de Camisa"
+          echo "Scrapers executados em paralelo: Memórias, Brechó do Futebol, Jaiminho, Brechó FC, Fut Classics, Atrox, Manto Sagrado, Mundo da Bola, Copero Brechó, Di Gordo, Rill Sports, Xiru FC, Arara de Jogo, Originais do Fut, Camisa Doze, Old Collection 10, Soccer Kits, SR Futebol, Minha Camisa Vermelha, Virou Passeio Store, Relíquia SPFC, Bean Camisas, Garrincha Shirts, Colecionismo FC, Museu da Bola, Mania de Camisa"

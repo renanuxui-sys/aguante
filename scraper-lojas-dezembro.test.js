@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { extrairShopify, extrairBeanProduto, extrairBeanPagina, extrairWbuy } from './scraper-lojas-dezembro.js'
+import { LOJAS, coletar, extrairShopify, extrairBeanProduto, extrairBeanPagina, extrairWbuy } from './scraper-lojas-dezembro.js'
 test('Shopify usa só variantes disponíveis e preço integral', () => {
   const r = extrairShopify(JSON.stringify({ products: [{ id: 1, title: 'Camisa Santos', handle: 'santos', images: [{src:'https://example.com/a.jpg'}], variants:[{available:false,price:'10'},{available:true,price:'200'}] }] }))
   assert.equal(r.produtos[0].preco, 200)
@@ -17,4 +17,18 @@ test('Wbuy ignora esgotados e parcelas', () => {
   assert.equal(extrairWbuy(html('1')).produtos[0].preco,1299.9)
   assert.equal(extrairWbuy(html('0')).produtos.length,0)
   assert.throws(() => extrairWbuy('<h1>Erro</h1>'), /Total/)
+})
+
+
+test('Museu usa seu domínio e inclui camisetas, excluindo acessórios e esgotados', () => {
+  const produto = (id, title, available = true) => ({ id, title, handle: `p-${id}`, images: [{src:'https://example.com/a.jpg'}], variants:[{available,price:'149.99'}] })
+  const r = extrairShopify(JSON.stringify({ products: [produto(1,'CAMISA GRÊMIO'), produto(2,'CAMISETA MARADONA'), produto(3,'BRAÇADEIRA GRÊMIO'), produto(4,'CAMISA BRASIL',false)] }), LOJAS.museu)
+  assert.equal(r.ids.length, 4)
+  assert.equal(r.produtos.length, 2)
+  assert.ok(r.produtos.every(p => p.link_original.startsWith('https://omuseudabola.com.br/products/')))
+})
+
+test('Museu rejeita página repetida para preservar o catálogo existente', async () => {
+  const pagina = JSON.stringify({products:[{id:1,title:'BRAÇADEIRA'}]})
+  await assert.rejects(coletar('museu', async () => pagina), /Paginação duplicada/)
 })

@@ -1,4 +1,4 @@
-/** Coleta completa antes de qualquer escrita. Uso: node scraper-lojas-dezembro.js bean|garrincha|colecionismo [--dry-run] */
+/** Coleta completa antes de qualquer escrita. Uso: node scraper-lojas-dezembro.js bean|garrincha|colecionismo|museu [--dry-run] */
 import { pathToFileURL } from 'node:url'
 import * as cheerio from 'cheerio'
 import { chromium } from 'playwright'
@@ -7,8 +7,9 @@ import { criarSupabase, carregarClubesMap, identificarClube, extrairAno, sleep }
 import { sincronizarCatalogo } from './scraper-lojas-core.js'
 
 export const LOJAS = {
+  museu: { nome: 'Museu da Bola', url: 'https://omuseudabola.com.br', plataforma: 'shopify', incluirCamisetas: true },
   bean: { nome: 'Bean Camisas', url: 'https://beancamisas.com.br' },
-  garrincha: { nome: 'Garrincha Shirts', url: 'https://www.garrinchashirts.com' },
+  garrincha: { nome: 'Garrincha Shirts', url: 'https://www.garrinchashirts.com', plataforma: 'shopify' },
   colecionismo: { nome: 'Colecionismo FC', url: 'https://www.colecionismofc.com.br' },
 }
 export async function buscar(url) {
@@ -34,16 +35,17 @@ function validar(p) {
   if (!p.titulo || !p.link_original || (p.imagem_url !== null && !/^https?:/.test(p.imagem_url || '')) || !Number.isFinite(p.preco) || p.preco <= 0) throw new Error(`Produto inválido: ${p.titulo}`)
   return p
 }
-export function extrairShopify(raw) {
+export function extrairShopify(raw, loja = LOJAS.garrincha) {
   const { products } = JSON.parse(raw)
   if (!Array.isArray(products)) throw new Error('Catálogo Shopify inválido')
   const produtos = []
   for (const p of products) {
-    if (!/\bcamisa(?:s)?\b/i.test(p.title) || /\b(basquete|nba)\b/i.test(p.title)) continue
+    const camisa = loja.incluirCamisetas ? /\b(camisas?|camisetas?)\b/i : /\bcamisas?\b/i
+    if (!camisa.test(p.title) || /\b(basquete|nba)\b/i.test(p.title)) continue
     if (!Array.isArray(p.variants) || p.variants.some(v => typeof v.available !== 'boolean')) throw new Error('Estoque Shopify inválido')
     const disponiveis = p.variants.filter(v => v.available)
     if (!disponiveis.length) continue
-    produtos.push(validar({ titulo: p.title, preco: Math.min(...disponiveis.map(v => Number(v.price))), imagem_url: p.images?.[0]?.src, link_original: `${LOJAS.garrincha.url}/products/${p.handle}` }))
+    produtos.push(validar({ titulo: p.title, preco: Math.min(...disponiveis.map(v => Number(v.price))), imagem_url: p.images?.[0]?.src, link_original: `${loja.url}/products/${p.handle}` }))
   }
   return { ids: products.map(p => p.id), produtos }
 }
@@ -85,16 +87,16 @@ export async function coletar(id, ler = buscar) {
   const loja = LOJAS[id], vistos = new Set(), produtos = []
   let totalEsperado, url = loja.url + (id === 'bean' ? '/acervo' : '/camisas-de-futebol/')
   for (let page = 1; page <= 1000; page++) {
-    if (id === 'garrincha') url = `${loja.url}/products.json?limit=250&page=${page}`
+    if (loja.plataforma === 'shopify') url = `${loja.url}/products.json?limit=250&page=${page}`
     const html = await ler(url)
-    const r = id === 'garrincha' ? extrairShopify(html) : id === 'bean' ? extrairBeanPagina(html) : extrairWbuy(html)
+    const r = loja.plataforma === 'shopify' ? extrairShopify(html, loja) : id === 'bean' ? extrairBeanPagina(html) : extrairWbuy(html)
     const ids = r.ids || r.links
     if (r.total !== undefined) { totalEsperado ??= r.total; if (totalEsperado !== r.total) throw new Error('Total mudou durante coleta') }
     if (ids.some(x => vistos.has(x))) throw new Error('Paginação duplicada; catálogo preservado')
     ids.forEach(x => vistos.add(x))
     produtos.push(...(r.produtos || []))
     console.log(`${loja.nome}: página ${page}, ${ids.length} itens, ${vistos.size} no total`)
-    if (id === 'garrincha' ? !ids.length : !r.next) {
+    if (loja.plataforma === 'shopify' ? !ids.length : !r.next) {
       if (totalEsperado !== undefined && vistos.size !== totalEsperado) throw new Error(`Coleta incompleta: ${vistos.size}/${totalEsperado}`)
       if (id === 'bean') {
         const links = [...vistos]
@@ -120,7 +122,7 @@ export async function coletar(id, ler = buscar) {
 }
 async function main() {
   const id = process.argv[2], loja = LOJAS[id]
-  if (!loja) throw new Error('Informe bean, garrincha ou colecionismo')
+  if (!loja) throw new Error('Informe bean, garrincha, colecionismo ou museu')
   const dry = process.argv.includes('--dry-run')
   const db = dry ? null : criarSupabase()
   if (db) {
