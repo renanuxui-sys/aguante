@@ -1,0 +1,15 @@
+.secao { color: #1a1a1a; }
+.secao h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.03em; }
+.descricao { margin: 4px 0 28px; color: #6b6966; font-size: 14px; }
+.tabela, .aviso { overflow-x: auto; background: white; border: 1px solid #e8e6df; border-radius: 14px; }
+.aviso { padding: 20px; }
+.tabela table { width: 100%; border-collapse: collapse; text-align: left; }
+.tabela th, .tabela td { padding: 14px 18px; border-bottom: 1px solid #f0efeb; }
+.tabela th { color: #67645e; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.tabela td { font-size: 14px; overflow-wrap: anywhere; }
+.tabela td:first-child { font-weight: 600; }
+.tabela time { white-space: nowrap; }
+.tabela tr:last-child td { border-bottom: 0; }
+.paginacao { display: flex; align-items: center; gap: 18px; margin-top: 16px; font-size: 14px; }
+.paginacao span { margin-right: auto; }
+.paginacao a { color: #550fed; }
