@@ -1,3 +1,5 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import OfertasNetshoesClient from '@/app/ofertas-netshoes/OfertasNetshoesClient'
@@ -5,6 +7,8 @@ import { criarSupabaseAdmin } from '@/lib/supabase-admin'
 import type { OfertaAfiliada } from '@/types'
 
 const imgBgHero = '/assets/bg-hero.png'
+
+export const metadata: Metadata = { title: 'Ofertas de camisas de futebol Netshoes | Aguante', description: 'Confira ofertas de camisas de futebol na Netshoes e as condições de desconto.', alternates: { canonical: '/ofertas-netshoes' } }
 
 export const revalidate = 60
 
@@ -86,6 +90,7 @@ export default async function OfertasNetshoesPage() {
             <p style={{ color: '#62748c', fontSize: 16, fontWeight: 500, letterSpacing: '-0.02em', lineHeight: 1.5, marginTop: 18 }}>
               Use cupom AGUANTE e garanta desconto especial nas ofertas elegíveis. Cupom não é válido para produtos com tag Seleção.
             </p>
+            <Link href="/cupom-netshoes" className="ag-link" style={{ display: 'inline-block', marginTop: 16, fontWeight: 700, color: '#550fed' }}>Veja como usar o cupom Netshoes</Link>
           </div>
         </div>
       </section>
