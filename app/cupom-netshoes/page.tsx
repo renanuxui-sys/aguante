@@ -6,16 +6,27 @@ import { criarSupabaseAdmin } from '@/lib/supabase-admin'
 import CupomCard from './CupomCard'
 
 const url = 'https://aguante.com.br/cupom-netshoes'
-const title = 'Cupom Netshoes AGUANTE | Desconto em produtos elegíveis'
 const description = 'Confira o cupom AGUANTE para comprar na Netshoes, veja as condições de uso, copie o código e encontre ofertas de camisas de futebol.'
 
 export const revalidate = 300
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: url },
-  openGraph: { title, description, url, siteName: 'Aguante', locale: 'pt_BR', type: 'website' },
-  twitter: { card: 'summary', title, description },
+function mesAtual() {
+  const periodo = new Intl.DateTimeFormat('pt-BR', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'America/Sao_Paulo',
+  }).format(new Date())
+  return periodo.charAt(0).toLocaleUpperCase('pt-BR') + periodo.slice(1)
+}
+
+export function generateMetadata(): Metadata {
+  const title = `Cupom Netshoes – ${mesAtual()} | Aguante`
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, siteName: 'Aguante', locale: 'pt_BR', type: 'website' },
+    twitter: { card: 'summary', title, description },
+  }
 }
 
 async function consultarOfertas() {
@@ -47,6 +58,7 @@ const perguntas = [
 
 export default async function CupomNetshoesPage() {
   const cupom = await consultarOfertas()
+  const periodo = mesAtual()
   return (
     <main className="min-h-screen bg-[#f5f5f5]">
       <Navbar />
@@ -59,7 +71,7 @@ export default async function CupomNetshoesPage() {
           </nav>
           <div className="grid items-center gap-10 md:grid-cols-[1.2fr_1fr] md:gap-16">
             <div>
-              <p className="mb-5 text-sm font-bold uppercase tracking-wide text-[#550fed]">Cupons Aguante · Netshoes</p>
+              <p className="mb-5 text-sm font-bold uppercase tracking-wide text-[#550fed]">Cupons Aguante · {periodo}</p>
               <h1 className="text-[42px] font-light leading-[1.08] tracking-[-0.06em] md:text-[64px]">Cupom de desconto Netshoes</h1>
               <p className="mt-6 max-w-xl text-base leading-relaxed text-[#62748c] md:text-lg">Use o cupom <strong className="text-[#282828]">AGUANTE</strong> em produtos elegíveis da Netshoes. Encontre ofertas de camisas de futebol e confira o desconto antes de finalizar sua compra.</p>
             </div>
