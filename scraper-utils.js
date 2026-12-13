@@ -159,7 +159,8 @@ export async function salvarProdutos(supabase, produtos) {
 async function buscarLinksInativos(supabase, links) {
   const unicos = [...new Set(links)]
   const inativos = new Set()
-  const TAMANHO_LOTE = 250
+  // O filtro .in serializa os links na URL da consulta.
+  const TAMANHO_LOTE = 30
 
   for (let i = 0; i < unicos.length; i += TAMANHO_LOTE) {
     const lote = unicos.slice(i, i + TAMANHO_LOTE)

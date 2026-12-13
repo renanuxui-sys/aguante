@@ -58,7 +58,9 @@ export function extrairWbuy(html) {
     const card = $(el), titulo = card.find('h3.produto').text().trim()
     if (!titulo) return
     ids.push(card.attr('data-id'))
-    if (card.find('h3.produto').attr('data-canbuy') !== '1') return
+    const estoque = card.find('h3.produto').attr('data-canbuy')
+    if (!['0', '1'].includes(estoque)) throw new Error('Estoque Wbuy ausente')
+    if (estoque !== '1') return
     if (!/\bcamisa\b/i.test(titulo) || /\b(basquete|nba)\b/i.test(titulo)) return
     const preco = Number(card.find('.valor_final').text().replace(/[^\d,]/g, '').replace(',', '.'))
     produtos.push(validar({ titulo, preco, imagem_url: card.find('img').first().attr('src'), link_original: linkSeguro(card.find('a[href]').first().attr('href'), LOJAS.colecionismo.url) }))
@@ -116,10 +118,34 @@ export async function coletar(id, ler = buscar) {
       if (next.origin !== loja.url || Number(next.searchParams.get('page')) !== page + 1) throw new Error('Próxima página inválida')
       url = next.href
     }
-    await sleep(500)
+    await sleep(id === 'colecionismo' ? 10000 : 500)
   }
   throw new Error('Limite de páginas atingido; catálogo preservado')
 }
+export async function lerWbuy(url, abrirPagina, ler = buscar, esperar = sleep) {
+  // A loja alterna entre HTML completo e uma página intermediária com JavaScript.
+  if (ler) {
+    const html = await ler(url)
+    if (cheerio.load(html)('.item[data-id] h3.produto').length) return html
+    await esperar(10000)
+  }
+  const page = await abrirPagina()
+  for (let tentativa = 1; tentativa <= 3; tentativa++) {
+    let resposta
+    try {
+      resposta = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 })
+      await page.locator('.item[data-id] h3.produto').first().waitFor({ state: 'attached', timeout: 20000 })
+      return await page.content()
+    } catch (erro) {
+      const titulo = await page.title().catch(() => '')
+      const detalhe = `${url} HTTP ${resposta?.status() ?? '-'} "${titulo.slice(0, 90)}" (${erro.name})`
+      if (tentativa === 3) throw new Error('Catálogo Wbuy indisponível: ' + detalhe, { cause: erro })
+      console.warn('Aguardando catálogo Wbuy:', detalhe)
+      await esperar(10000)
+    }
+  }
+}
+
 async function main() {
   const id = process.argv[2], loja = LOJAS[id]
   if (!loja) throw new Error('Informe bean, garrincha, colecionismo ou museu')
@@ -134,13 +160,18 @@ async function main() {
   let produtos
   try {
     if (id === 'colecionismo') {
-      browser = await abrirChromium(chromium)
-      const page = await browser.newPage({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' })
-      produtos = await coletar(id, async url => {
-        await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 })
-        await page.locator('h3.produto').first().waitFor({ timeout: 60000 })
-        return page.content()
-      })
+      let page
+      const abrirPagina = async () => {
+        if (!page) {
+          const comTela = Boolean(process.env.DISPLAY && process.env.GITHUB_ACTIONS)
+          browser = comTela
+            ? await chromium.launch({ headless: false, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE })
+            : await abrirChromium(chromium)
+          page = await browser.newPage({ locale: 'pt-BR', userAgent: comTela ? undefined : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' })
+        }
+        return page
+      }
+      produtos = await coletar(id, url => lerWbuy(url, abrirPagina, page ? null : buscar))
     } else produtos = await coletar(id)
   } finally { await browser?.close() }
   const clubes = db ? await carregarClubesMap(db) : undefined

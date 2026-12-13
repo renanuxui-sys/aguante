@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { LOJAS, coletar, extrairShopify, extrairBeanProduto, extrairBeanPagina, extrairWbuy } from './scraper-lojas-dezembro.js'
+import { LOJAS, lerWbuy, coletar, extrairShopify, extrairBeanProduto, extrairBeanPagina, extrairWbuy } from './scraper-lojas-dezembro.js'
 test('Shopify usa só variantes disponíveis e preço integral', () => {
   const r = extrairShopify(JSON.stringify({ products: [{ id: 1, title: 'Camisa Santos', handle: 'santos', images: [{src:'https://example.com/a.jpg'}], variants:[{available:false,price:'10'},{available:true,price:'200'}] }] }))
   assert.equal(r.produtos[0].preco, 200)
@@ -31,4 +31,24 @@ test('Museu usa seu domínio e inclui camisetas, excluindo acessórios e esgotad
 test('Museu rejeita página repetida para preservar o catálogo existente', async () => {
   const pagina = JSON.stringify({products:[{id:1,title:'BRAÇADEIRA'}]})
   await assert.rejects(coletar('museu', async () => pagina), /Paginação duplicada/)
+})
+
+test('Wbuy aceita HTML direto ou aguarda o catálogo após a página intermediária', async () => {
+  const html = '<div class="item" data-id="2"><h3 class="produto">Camisa</h3></div>'
+  const url = LOJAS.colecionismo.url
+  assert.equal(await lerWbuy(url, () => assert.fail(), () => html), html)
+  let visitas = 0
+  const page = {
+    goto: async () => { visitas++ },
+    title: async () => 'Continuando para a loja...',
+    locator: () => ({ first: () => ({ waitFor: async ({state}) => {
+      assert.equal(state, 'attached')
+      if (visitas === 1) throw new Error('timeout')
+    } }) }),
+    content: async () => html,
+  }
+  assert.equal(await lerWbuy(url, () => page, () => '<p>Aguarde</p>', async () => {}), html)
+  assert.equal(visitas, 2)
+  page.goto = async () => { throw new Error('timeout') }
+  await assert.rejects(lerWbuy(url, () => page, () => '', async () => {}), /Catálogo Wbuy indisponível/)
 })

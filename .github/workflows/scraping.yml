@@ -148,6 +148,7 @@ jobs:
         include:
           - nome: Colecionismo FC
             script: scraper-lojas-dezembro.js colecionismo
+            navegador: xvfb-run -a
           - nome: Atrox Casual Club
             script: scraper-atrox.js
           - nome: Fut Classics
@@ -179,7 +180,7 @@ jobs:
           fi
 
       - name: Executar scraper
-        run: node ${{ matrix.script }}
+        run: ${{ matrix.navegador }} node ${{ matrix.script }}
 
   relatorio:
     name: Relatório final
