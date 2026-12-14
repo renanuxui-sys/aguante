@@ -37,7 +37,7 @@ export async function coletar({ ler = buscar, esperar = sleep } = {}) {
     if (!Number.isInteger(data?.total) || data.total < 1 || !Number.isInteger(data.total_pages) || data.total_pages < 1 || data.total_pages > 1000) throw new Error('Contagem inválida ou vazia; catálogo preservado')
     return data
   }
-  const total = await contar(), vistos = new Set(), links = new Set()
+  const total = await contar(), vistos = new Set(), ofertas = new Map()
   for (let pagina = 1; pagina <= total.total_pages; pagina++) {
     const { data } = JSON.parse(await ler(urlBusca(pagina)))
     if (!Array.isArray(data) || !data.length) throw new Error('Página vazia ou inválida')
@@ -45,17 +45,30 @@ export async function coletar({ ler = buscar, esperar = sleep } = {}) {
       if (!p.id || vistos.has(p.id)) throw new Error('Produto repetido; coleta interrompida')
       vistos.add(p.id)
       if (typeof p.blocked_sale !== 'boolean') throw new Error('Status de venda ausente')
-      if (!p.blocked_sale && /\bcamis(?:a|eta)s?\b/i.test(p.name)) links.add(linkProduto(p.url))
+      if (typeof p.name !== 'string' || !p.name.trim()) throw new Error('Nome de produto ausente')
+      if (p.blocked_sale || !/\bcamis(?:a|eta)s?\b/i.test(p.name)) continue
+      const link = linkProduto(p.url)
+      if (ofertas.has(link)) throw new Error('Link de produto repetido')
+      ofertas.set(link, p)
     }
     console.log(`Página ${pagina}/${total.total_pages}: ${data.length} produtos`)
     await esperar(500)
   }
   if (vistos.size !== total.total) throw new Error(`Coleta incompleta: ${vistos.size}/${total.total}`)
   const produtos = []
-  for (const link of links) {
-    const p = extrairProduto(await ler(link), link)
-    if (p) produtos.push(p)
-    await esperar(200)
+  for (const [link, item] of ofertas) {
+    // A busca pública da Yampi já informa venda bloqueada, preço integral e foto.
+    const valor = item.prices?.data
+    const preco = Number(valor?.price)
+    const imagem = item.images?.data?.[0]?.url
+    if (valor?.currency === 'R$' && Number.isFinite(preco) && preco > 0 && /^https:\/\//.test(imagem)) {
+      produtos.push({ titulo: item.name.trim(), preco, imagem_url: imagem, link_original: link })
+    } else {
+      // Só depende da página individual se a oferta da busca estiver incompleta.
+      const p = extrairProduto(await ler(link), link)
+      if (p) produtos.push(p)
+      await esperar(2000)
+    }
   }
   if ((await contar()).total !== total.total) throw new Error('Catálogo mudou durante a coleta')
   if (!produtos.length) throw new Error('Nenhuma camisa disponível; catálogo preservado')

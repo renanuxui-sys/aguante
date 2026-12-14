@@ -12,16 +12,24 @@ export const LOJAS = {
   garrincha: { nome: 'Garrincha Shirts', url: 'https://www.garrinchashirts.com', plataforma: 'shopify' },
   colecionismo: { nome: 'Colecionismo FC', url: 'https://www.colecionismofc.com.br' },
 }
-export async function buscar(url) {
+export async function buscar(url, { requisitar = fetch, esperar = sleep } = {}) {
   for (let tentativa = 1; tentativa <= 3; tentativa++) {
+    let pausa = 2000 * tentativa
     try {
-      const r = await fetch(url, { signal: AbortSignal.timeout(30000) })
+      const r = await requisitar(url, { signal: AbortSignal.timeout(30000) })
+      if (r.status === 429) {
+        const valor = r.headers.get('retry-after')?.trim() || ''
+        const solicitado = /^\d+$/.test(valor) ? Number(valor) * 1000 : Date.parse(valor) - Date.now()
+        pausa = Math.max(60000 * tentativa, solicitado || 0)
+        await r.body?.cancel()
+      }
       if (!r.ok) throw new Error(`HTTP ${r.status}`)
       const charset = /charset=([^;]+)/i.exec(r.headers.get('content-type') || '')?.[1] || 'utf-8'
       return new TextDecoder(charset).decode(await r.arrayBuffer())
     } catch (e) {
-      if (tentativa === 3) throw new Error(`${url}: ${e.message}`)
-      await sleep(2000 * tentativa)
+      if (tentativa === 3 || pausa > 300000) throw new Error(`${url}: ${e.message}`)
+      console.warn(`${url}: ${e.message}. Nova tentativa em ${Math.ceil(pausa / 1000)}s`)
+      await esperar(pausa)
     }
   }
 }
@@ -146,6 +154,19 @@ export async function lerWbuy(url, abrirPagina, ler = buscar, esperar = sleep) {
   }
 }
 
+// Uma atualização parcial deixa produtos com last_seen_at antigo ou nulo.
+// Só dispensa a segunda coleta se todos os anúncios ativos foram vistos hoje.
+export async function catalogoAtualizadoHoje(db, nome, agora = new Date()) {
+  const { data, error } = await db.from('produtos').select('last_seen_at')
+    .eq('fonte_nome', nome).eq('ativo', true)
+    .order('last_seen_at', { ascending: true, nullsFirst: true }).limit(1)
+  if (error) throw error
+  const primeiro = data?.[0]?.last_seen_at
+  if (!primeiro) return false
+  const dia = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' })
+  return dia.format(new Date(primeiro)) === dia.format(agora)
+}
+
 async function main() {
   const id = process.argv[2], loja = LOJAS[id]
   if (!loja) throw new Error('Informe bean, garrincha, colecionismo ou museu')
@@ -155,6 +176,10 @@ async function main() {
     const { data, error } = await db.from('fontes').select('ativa').eq('nome', loja.nome).maybeSingle()
     if (error) throw error
     if (data?.ativa === false) return console.log('Fonte pausada no CMS')
+    if (id === 'colecionismo' && (process.env.GITHUB_EVENT_NAME === 'schedule' || process.argv.includes('--se-pendente'))
+        && await catalogoAtualizadoHoje(db, loja.nome)) {
+      return console.log('Colecionismo FC: todos os anúncios ativos já foram atualizados hoje.')
+    }
   }
   let browser
   let produtos

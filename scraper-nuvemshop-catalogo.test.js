@@ -23,7 +23,7 @@ test('aceita JSON-LD dentro e fora do cartão e conta itens esgotados na pagina�
     pagina(cartao(1) + cartao(2, { availability: 'https://schema.org/OutOfStock' }), 3, 2),
     pagina(cartao(3, {}, true), 3, null),
   ]
-  const itens = await coletarColecao(base, 'produtos', () => paginas.shift(), semEspera)
+  const itens = await coletarColecao(base, 'produtos', { ler: () => paginas.shift(), esperar: semEspera })
   assert.deepEqual(itens.map(p => p.link_original), [base + '/produtos/1/', base + '/produtos/3/'])
   assert.equal(itens[0].preco, 189.9)
   assert.equal(extrairPagina(pagina(cartao(1, { price: '0' })), base).itens[0].produto, null)
@@ -34,6 +34,6 @@ test('rejeita oferta inválida, página parcial, vazia ou repetida antes de grav
     assert.throws(() => extrairPagina(pagina(cartao(1, oferta)), base))
   }
   for (const html of ['', pagina(cartao(1), 2, 2), pagina(cartao(1), 2), pagina(cartao(1,{price:'0'}))]) {
-    await assert.rejects(coletarColecao(base, 'produtos', () => html, semEspera))
+    await assert.rejects(coletarColecao(base, 'produtos', { ler: () => html, esperar: semEspera }))
   }
 })

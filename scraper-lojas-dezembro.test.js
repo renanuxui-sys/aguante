@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { LOJAS, lerWbuy, coletar, extrairShopify, extrairBeanProduto, extrairBeanPagina, extrairWbuy } from './scraper-lojas-dezembro.js'
+import { LOJAS, catalogoAtualizadoHoje, buscar, lerWbuy, coletar, extrairShopify, extrairBeanProduto, extrairBeanPagina, extrairWbuy } from './scraper-lojas-dezembro.js'
 test('Shopify usa só variantes disponíveis e preço integral', () => {
   const r = extrairShopify(JSON.stringify({ products: [{ id: 1, title: 'Camisa Santos', handle: 'santos', images: [{src:'https://example.com/a.jpg'}], variants:[{available:false,price:'10'},{available:true,price:'200'}] }] }))
   assert.equal(r.produtos[0].preco, 200)
@@ -51,4 +51,39 @@ test('Wbuy aceita HTML direto ou aguarda o catálogo após a página intermediá
   assert.equal(visitas, 2)
   page.goto = async () => { throw new Error('timeout') }
   await assert.rejects(lerWbuy(url, () => page, () => '', async () => {}), /Catálogo Wbuy indisponível/)
+})
+
+test('HTTP 429 respeita Retry-After e não insiste quando o prazo ultrapassa o limite', async () => {
+  const pausas = []
+  const respostas = [
+    new Response('', { status: 429, headers: { 'Retry-After': '90' } }),
+    new Response('', { status: 429 }),
+    new Response('ok'),
+    new Response('', { status: 429, headers: { 'Retry-After': '900' } }),
+  ]
+  const opcoes = { requisitar: async () => respostas.shift(), esperar: async ms => pausas.push(ms) }
+  assert.equal(await buscar('https://example.com', opcoes), 'ok')
+  await assert.rejects(buscar('https://example.com', opcoes), /HTTP 429/)
+  assert.deepEqual(pausas, [90000, 120000])
+})
+
+test('Colecionismo só dispensa a segunda coleta com o catálogo atualizado no dia de Brasília', async () => {
+  const banco = {
+    from: () => banco, select: () => banco, eq: () => banco,
+    order(campo, opcoes) {
+      assert.equal(campo, 'last_seen_at')
+      assert.deepEqual(opcoes, {ascending: true, nullsFirst: true})
+      return banco
+    },
+    limit: () => ({ data: banco.linhas }),
+  }
+  const hoje = new Date('2026-12-14T12:00:00Z')
+  for (const [linhas, resultado] of [
+    [[], false], [[{last_seen_at: null}], false],
+    [[{last_seen_at: '2026-12-14T02:59:00Z'}], false],
+    [[{last_seen_at: '2026-12-14T03:01:00Z'}], true],
+  ]) {
+    banco.linhas = linhas
+    assert.equal(await catalogoAtualizadoHoje(banco, 'Colecionismo FC', hoje), resultado)
+  }
 })

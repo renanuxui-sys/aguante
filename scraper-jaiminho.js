@@ -13,7 +13,7 @@ async function main() {
     if (data?.ativa === false) return console.log('Jaiminho pausada no CMS')
   }
   // O catálogo geral inclui os clubes que deixaram de ter categoria própria.
-  const produtos = await coletarColecao(LOJA.url, 'produtos')
+  const produtos = await coletarColecao(LOJA.url, 'produtos', { intervalo: 4000 })
   if (!db) return
   const clubes = await carregarClubesMap(db)
   const catalogo = produtos.map(p => ({

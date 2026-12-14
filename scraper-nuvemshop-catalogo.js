@@ -43,7 +43,7 @@ export function extrairPagina(html, base) {
   return { total, porPagina, itens }
 }
 
-export async function coletarColecao(base, slug, ler = buscar, esperar = sleep) {
+export async function coletarColecao(base, slug, { ler = buscar, esperar = sleep, intervalo = 400 } = {}) {
   const vistos = new Set()
   const produtos = []
   let total, porPagina
@@ -67,7 +67,7 @@ export async function coletarColecao(base, slug, ler = buscar, esperar = sleep) 
       console.log(slug, pagina, 'páginas,', total, 'itens,', produtos.length, 'camisas disponíveis')
       return produtos
     }
-    await esperar(400)
+    await esperar(intervalo)
   }
   throw new Error('Limite de páginas excedido em ' + slug)
 }
