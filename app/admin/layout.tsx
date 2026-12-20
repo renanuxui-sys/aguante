@@ -7,6 +7,7 @@ const NAV = [
   { href: '/admin', label: 'Dashboard', icon: '▦' },
   { href: '/admin/fontes', label: 'Fontes', icon: '⊕' },
   { href: '/admin/produtos', label: 'Produtos', icon: '◈' },
+  { href: '/admin/usuarios', label: 'Usuários cadastrados', icon: '♙' },
   { href: '/admin/cadastros', label: 'Cadastros CTA', icon: '✉' },
   { href: '/admin/alertas', label: 'Alertas', icon: '◌' },
   { href: '/admin/preferencias-clubes', label: 'Escolhas', icon: '▣' },
@@ -70,7 +71,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div style={{ fontSize: 11, color: '#8A8880', fontWeight: 500, marginTop: 2 }}>Admin</div>
         </div>
 
-        <nav style={{ padding: '16px 12px', flex: 1 }}>
+        <nav style={{ padding: '16px 12px', flex: 1, minHeight: 0, overflowY: 'auto' }}>
           {NAV.map(item => {
             const ativo = isAtivo(item.href)
             return (
