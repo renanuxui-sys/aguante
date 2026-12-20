@@ -9,7 +9,7 @@ function linkOriginal(href, base) {
   return base + url.pathname
 }
 
-export function extrairPagina(html, base) {
+export function extrairPagina(html, base, aceitarProduto) {
   const $ = cheerio.load(html)
   const total = Number(html.match(/LS\.productsCount\s*=\s*(\d+)/)?.[1])
   const porPagina = Number(html.match(/productsPerPage:\s*(\d+)/)?.[1])
@@ -28,6 +28,7 @@ export function extrairPagina(html, base) {
     }
     const titulo = p.name.trim()
     if (!oferta.availability.endsWith('/InStock') ||
+        (aceitarProduto && !aceitarProduto(titulo, p.description || '')) ||
         /\b(jaqueta|agasalho|calça|calção|bermuda|moletom|boné|cachecol|shorts?|corta[- ]vento)\b/i.test(titulo)) {
       return { link, produto: null }
     }
@@ -43,13 +44,13 @@ export function extrairPagina(html, base) {
   return { total, porPagina, itens }
 }
 
-export async function coletarColecao(base, slug, { ler = buscar, esperar = sleep, intervalo = 400 } = {}) {
+export async function coletarColecao(base, slug, { ler = buscar, esperar = sleep, intervalo = 400, aceitarProduto } = {}) {
   const vistos = new Set()
   const produtos = []
   let total, porPagina
   for (let pagina = 1; pagina <= 1000; pagina++) {
     const url = base + '/' + slug + '/?sort_by=created-descending&page=' + pagina
-    const dados = extrairPagina(await ler(url), base)
+    const dados = extrairPagina(await ler(url), base, aceitarProduto)
     total ??= dados.total
     // O tema só configura a rolagem infinita na primeira página.
     porPagina ??= dados.porPagina || dados.itens.length
