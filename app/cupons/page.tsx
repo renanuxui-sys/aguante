@@ -1,5 +1,8 @@
+import type { Metadata } from 'next'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
+
+export const metadata: Metadata = { title: 'Cupons de lojas parceiras | Aguante', description: 'Confira os cupons de desconto das lojas parceiras do Aguante.', alternates: { canonical: '/cupons' } }
 
 export const revalidate = 300
 
@@ -18,13 +21,13 @@ export default function CuponsPage() {
               Cupons de lojas parceiras.
             </h1>
             <p style={{ color: '#62748c', fontSize: 16, fontWeight: 500, letterSpacing: '-0.02em', lineHeight: 1.5, marginTop: 18 }}>
-              Em breve, reuniremos aqui cupons ativos das lojas parceiras do Aguante.
+              Confira o cupom AGUANTE para produtos elegíveis na Netshoes.
             </p>
             <a
-              href="/ofertas-netshoes"
+              href="/cupom-netshoes"
               style={{ background: '#550fed', borderRadius: 8, color: '#fff', display: 'inline-flex', fontSize: 14, fontWeight: 800, letterSpacing: '-0.01em', marginTop: 28, padding: '12px 16px', textDecoration: 'none' }}
             >
-              Ver ofertas Netshoes
+              Ver cupom Netshoes
             </a>
           </div>
         </div>
