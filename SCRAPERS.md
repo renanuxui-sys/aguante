@@ -831,3 +831,15 @@ npm run scraper:gecko:olx -- --clubes=flamengo --max-paginas=2 --salvar
 | olx.com.br | Classificados | Playwright + anti-bot | 📋 Complexo |
 | futclassics.com.br | Wix | Playwright | ✅ Ativo |
 | enjoei.com.br | Marketplace | A verificar | 📋 Backlog |
+
+### FutCamisa FC (Nuvemshop)
+
+```bash
+node scraper-futcamisafc.js --dry-run
+node --test scraper-futcamisafc.test.js
+```
+
+O modo de teste percorre o catálogo completo, filtra peças indisponíveis e
+acessórios e não grava no banco. A rotina diária usa a sincronização por fonte,
+com a coleta íntegra verificada antes de salvar ou desativar anúncios. A página
+pública é `/lojas/futcamisa-fc` após a primeira importação e ativação no CMS.
